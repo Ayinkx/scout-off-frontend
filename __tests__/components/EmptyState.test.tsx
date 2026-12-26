@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import EmptyState from '@/components/ui/EmptyState';
 import {
+  EmptyTrayIllustration,
   NoPlayersIllustration,
   WalletNotFoundIllustration,
 } from '@/components/ui/EmptyStateIllustrations';
@@ -92,6 +93,18 @@ describe('EmptyState', () => {
       'aria-hidden',
       'true',
     );
+  });
+
+  it('renders the generic empty tray illustration as decorative', () => {
+    render(
+      <EmptyState
+        title="Nothing here yet"
+        illustration={<EmptyTrayIllustration />}
+      />,
+    );
+    const illustration = screen.getByTestId('empty-state-illustration');
+    expect(illustration).toBeInTheDocument();
+    expect(illustration).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('matches snapshot', () => {
