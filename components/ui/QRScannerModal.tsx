@@ -135,10 +135,7 @@ export default function QRScannerModal({
             const codes = await detector.detect(el);
             const raw = codes[0]?.rawValue;
             if (raw) {
-              const parsed = parsePlayerProfileQr(
-                raw,
-                window.location.origin,
-              );
+              const parsed = parsePlayerProfileQr(raw, window.location.origin);
               if (parsed) {
                 handledRef.current = true;
                 stopCamera();
