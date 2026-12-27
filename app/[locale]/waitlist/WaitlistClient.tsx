@@ -19,7 +19,9 @@ interface WaitlistClientProps {
  * (see app/api/waitlist/route.ts), which persists them in SQLite via
  * lib/regionWaitlistStore.ts — no third-party form service is involved.
  */
-export default function WaitlistClient({ detectedRegion }: WaitlistClientProps) {
+export default function WaitlistClient({
+  detectedRegion,
+}: WaitlistClientProps) {
   const [email, setEmail] = useState('');
   const [region, setRegion] = useState(detectedRegion ?? '');
   const [status, setStatus] = useState<FormStatus>('idle');

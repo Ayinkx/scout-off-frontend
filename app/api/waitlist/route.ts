@@ -63,7 +63,10 @@ export async function POST(req: NextRequest) {
   }
 
   if (typeof region !== 'string' || region.trim().length === 0) {
-    return json({ error: 'region must be a non-empty string' }, { status: 400 });
+    return json(
+      { error: 'region must be a non-empty string' },
+      { status: 400 },
+    );
   }
   const trimmedRegion = region.trim();
   if (trimmedRegion.length > WAITLIST_REGION_MAX_LENGTH) {

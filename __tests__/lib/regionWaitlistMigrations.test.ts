@@ -1,6 +1,12 @@
 import Database from 'better-sqlite3';
 import { applyMigrations } from '@/lib/sqliteMigrations';
-import { regionWaitlistMigrations } from '@/lib/migrations/regionWaitlistMigrations';
+import {
+  regionWaitlistMigrations,
+} from '@/lib/migrations/regionWaitlistMigrations';
+
+interface NameRow {
+  name: string;
+}
 
 describe('regionWaitlistMigrations', () => {
   let db: Database.Database;
@@ -14,24 +20,24 @@ describe('regionWaitlistMigrations', () => {
   });
 
   function tableNames(): string[] {
-    return (
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as {
-        name: string;
-      }[]
-    ).map((row) => row.name);
+    const rows = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all() as NameRow[];
+    return rows.map((row) => row.name);
+  }
+
+  function indexNames(): string[] {
+    const rows = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'index'")
+      .all() as NameRow[];
+    return rows.map((row) => row.name);
   }
 
   it('creates the region_waitlist table and region index', () => {
     applyMigrations(db, regionWaitlistMigrations);
 
     expect(tableNames()).toContain('region_waitlist');
-
-    const indexes = (
-      db.prepare("SELECT name FROM sqlite_master WHERE type = 'index'").all() as {
-        name: string;
-      }[]
-    ).map((row) => row.name);
-    expect(indexes).toContain('idx_region_waitlist_region');
+    expect(indexNames()).toContain('idx_region_waitlist_region');
   });
 
   it('enforces a UNIQUE(email, region) constraint', () => {
@@ -42,11 +48,14 @@ describe('regionWaitlistMigrations', () => {
     );
     insert.run('player@example.com', 'nigeria', Date.now());
 
-    expect(() => insert.run('player@example.com', 'nigeria', Date.now())).toThrow(
-      /UNIQUE/,
-    );
+    const duplicate = () =>
+      insert.run('player@example.com', 'nigeria', Date.now());
+    expect(duplicate).toThrow(/UNIQUE/);
+
     // Same email in a different region is allowed.
-    expect(() => insert.run('player@example.com', 'kenya', Date.now())).not.toThrow();
+    const otherRegion = () =>
+      insert.run('player@example.com', 'kenya', Date.now());
+    expect(otherRegion).not.toThrow();
   });
 
   it('is idempotent when applied to an already-migrated database', () => {
