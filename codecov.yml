@@ -19,9 +19,9 @@
 codecov:
   require_ci_to_pass: true
   notify:
-    # Wait for both the base and head uploads before computing the report,
-    # otherwise the patch status can be evaluated against a partial report.
-    after_n_builds: 2
+    # The Frontend CI `coverage` job is the only job that uploads coverage, so
+    # wait for that single upload before computing the report.
+    after_n_builds: 1
 
 coverage:
   precision: 2
@@ -75,7 +75,10 @@ comment:
 # from the `npm run test:coverage` run. If the upload step is ever removed the
 # status checks above will stop reporting, which is itself a visible failure.
 flags:
-  unittests:
+  # Must match the `flags:` value used by the upload step in
+  # `.github/workflows/ci.yml` (`flags: frontend`), otherwise per-flag
+  # path scoping and carryforward are silently ignored.
+  frontend:
     paths:
       - app/
       - components/
