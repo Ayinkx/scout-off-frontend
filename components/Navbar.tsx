@@ -38,8 +38,8 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
-  // Camera + BarcodeDetector availability is only known in the browser, so
-  // resolve it after mount to keep SSR output stable.
+  // Camera + BarcodeDetector availability is only known in the browser; resolve
+  // it after mount so the initial server-rendered markup stays stable.
   const [canScanQr, setCanScanQr] = useState(false);
 
   useEffect(() => {
