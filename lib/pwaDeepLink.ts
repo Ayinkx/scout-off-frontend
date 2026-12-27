@@ -49,11 +49,11 @@ export interface InstalledRelatedApp {
  * `navigator.standalone` is the iOS Safari-only equivalent of the
  * `display-mode: standalone` media query.
  */
-export function isStandaloneDisplay(
-  win?: { matchMedia?: Window['matchMedia']; navigator?: Navigator },
-): boolean {
-  const target =
-    win ?? (typeof window === 'undefined' ? undefined : window);
+export function isStandaloneDisplay(win?: {
+  matchMedia?: Window['matchMedia'];
+  navigator?: Navigator;
+}): boolean {
+  const target = win ?? (typeof window === 'undefined' ? undefined : window);
   if (!target) return false;
 
   const nav = target.navigator as
@@ -128,9 +128,11 @@ export async function getInstalledRelatedApps(
     nav ?? (typeof navigator === 'undefined' ? undefined : navigator);
   if (!target) return [];
 
-  const fn = (target as Navigator & {
-    getInstalledRelatedApps?: () => Promise<InstalledRelatedApp[]>;
-  }).getInstalledRelatedApps;
+  const fn = (
+    target as Navigator & {
+      getInstalledRelatedApps?: () => Promise<InstalledRelatedApp[]>;
+    }
+  ).getInstalledRelatedApps;
   if (typeof fn !== 'function') return [];
 
   try {
