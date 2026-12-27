@@ -6,6 +6,18 @@
 import { EventStore, type IndexerStore } from './eventStore';
 import { PgEventStore, type PgPool } from './pgEventStore';
 
+export type { IndexerStore } from './eventStore';
+export type {
+  TimeseriesBucket,
+  TimeseriesQuery,
+  TimeseriesPoint,
+  AnalyticsTotals,
+  ReindexJobStatus,
+  ReindexJob,
+  ReindexJobInput,
+  ReindexProgressUpdate,
+} from './types';
+
 let pgStore: PgEventStore | null = null;
 let pgPool: PgPool | null = null;
 
@@ -23,10 +35,18 @@ export function createPgPoolFromEnv(): PgPool | null {
 /** Initialises the configured store (creates the Postgres schema if needed). */
 export async function initStore(): Promise<IndexerStore> {
   const pool = createPgPoolFromEnv();
-  if (!pool) return EventStore.getInstance();
+  if (!pool) {
+    const store = EventStore.getInstance();
+    // Issue #1832: ensure the normalized player-name search column, its
+    // backfill migration and the FTS5 index exist before any search runs.
+    await store.initSearchIndex();
+    return store;
+  }
   if (!pgStore) {
     const store = new PgEventStore(pool);
     await store.init();
+    // Issue #1832: pg_trgm extension, normalized column and trigram index.
+    await store.initSearchIndex();
     pgStore = store;
   }
   return pgStore;
@@ -47,4 +67,13 @@ export async function closeStore(): Promise<void> {
     return;
   }
   EventStore.getInstance().close();
+}
+
+/**
+ * Runs the store's schema migrations/init (indexes for analytics bucketing and
+ * the event identity key, plus the `reindex_jobs` table). Safe to call repeatedly.
+ */
+export async function ensureStoreSchema(): Promise<void> {
+  const store = getStore();
+  await store.init();
 }

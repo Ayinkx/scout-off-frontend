@@ -369,6 +369,7 @@ export default function Navbar() {
               {canScanQr && (
                 <button
                   type="button"
+                  aria-label={t('common.scan_qr')}
                   onClick={() => {
                     closeMenu();
                     setScanOpen(true);
