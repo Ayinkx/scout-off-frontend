@@ -40,7 +40,7 @@ export interface ParsedProfileLink {
  */
 export function parsePlayerProfileQr(
   raw: string,
-  origin: string,
+  origin: string
 ): ParsedProfileLink | null {
   const value = raw.trim();
   if (!value) return null;
@@ -84,8 +84,7 @@ export function isQrScanningSupported(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return false;
   }
-  const hasCamera =
-    typeof navigator.mediaDevices?.getUserMedia === 'function';
+  const hasCamera = typeof navigator.mediaDevices?.getUserMedia === 'function';
   const hasDetector =
     typeof (window as unknown as { BarcodeDetector?: unknown })
       .BarcodeDetector === 'function';
