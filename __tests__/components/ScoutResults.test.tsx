@@ -69,7 +69,9 @@ function renderScoutResults(
     showSkeletons: false,
     showEmptyState: false,
     onResetFilters: jest.fn(),
-    renderPlayer: (player) => <div data-testid="rendered-player">{player.id}</div>,
+    renderPlayer: (player) => (
+      <div data-testid="rendered-player">{player.id}</div>
+    ),
     ...overrides,
   };
   return { props, ...render(<ScoutResults {...props} />) };
