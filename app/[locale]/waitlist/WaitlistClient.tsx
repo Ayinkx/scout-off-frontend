@@ -54,9 +54,11 @@ export default function WaitlistClient({
         body: JSON.stringify({ email: trimmedEmail, region: trimmedRegion }),
       });
 
-      const data = (await res.json().catch(() => null)) as
-        | { message?: string; alreadyRegistered?: boolean; error?: string }
-        | null;
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+        alreadyRegistered?: boolean;
+        error?: string;
+      } | null;
 
       if (!res.ok) {
         setStatus('error');
@@ -108,7 +110,11 @@ export default function WaitlistClient({
       <section className="px-4 max-w-md mx-auto w-full">
         <div className="bg-brand-card border border-gray-800 rounded-2xl p-6 sm:p-8">
           <div className="flex items-center gap-2 mb-2">
-            <BellRing size={16} className="text-brand-green" aria-hidden="true" />
+            <BellRing
+              size={16}
+              className="text-brand-green"
+              aria-hidden="true"
+            />
             <h2 className="font-semibold text-white text-base">
               Join the waitlist
             </h2>
