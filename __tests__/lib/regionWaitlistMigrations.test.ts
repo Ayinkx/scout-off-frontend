@@ -1,8 +1,6 @@
 import Database from 'better-sqlite3';
 import { applyMigrations } from '@/lib/sqliteMigrations';
-import {
-  regionWaitlistMigrations,
-} from '@/lib/migrations/regionWaitlistMigrations';
+import { regionWaitlistMigrations } from '@/lib/migrations/regionWaitlistMigrations';
 
 interface NameRow {
   name: string;
